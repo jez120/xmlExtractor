@@ -1,0 +1,24 @@
+<Invoice xmlns="http://schemas.example.com/invoice">
+  <Header>
+    <Number>INV-2001</Number>
+    <Date>2025-10-15</Date>
+  </Header>
+  <Buyer>
+    <Name>Beta Corp</Name>
+  </Buyer>
+  <Totals currency="USD">
+    <Net>300.00</Net>
+  </Totals>
+  <Lines>
+    <Line>
+      <Sku>SKU-1</Sku>
+      <Qty>2</Qty>
+      <Price>50.00</Price>
+    </Line>
+    <Line>
+      <Sku>SKU-2</Sku>
+      <Qty>1</Qty>
+      <Price>200.00</Price>
+    </Line>
+  </Lines>
+</Invoice>

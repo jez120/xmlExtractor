@@ -1,0 +1,30 @@
+{
+  "sheetName": "Data",
+  "rowMode": { "type": "Single" },
+  "namespace": {
+    "use": true,
+    "prefixes": { "inv": "http://schemas.example.com/invoice" },
+    "defaultPrefix": "inv"
+  },
+  "uniqueKey": "InvoiceNumber",
+  "attachment": {
+    "enabled": true,
+    "attachmentXPath": [
+      "/inv:Invoice/inv:Attachments/inv:Attachment"
+    ],
+    "filenameXPath": "./inv:FileName | ./@name",
+    "contentXPath": "./inv:Base64 | ./inv:Content",
+    "hrefXPath": "./inv:Href | ./@href",
+    "contentTypeXPath": "./inv:ContentType | ./@contentType",
+    "saveFolderName": "attachments",
+    "linkColumnName": "AttachmentPaths",
+    "maxPerXml": 50
+  },
+  "columns": [
+    { "name": "InvoiceNumber", "xpath": "/inv:Invoice/inv:Header/inv:Number", "type": "string", "required": true },
+    { "name": "InvoiceDate", "xpath": "/inv:Invoice/inv:Header/inv:Date", "type": "date", "format": "yyyy-MM-dd" },
+    { "name": "BuyerName", "xpath": "/inv:Invoice/inv:Buyer/inv:Name", "type": "string", "default": "" },
+    { "name": "NetTotal", "xpath": "/inv:Invoice/inv:Totals/inv:Net", "type": "decimal", "default": 0 },
+    { "name": "Currency", "xpath": "/inv:Invoice/inv:Totals/@currency", "type": "string", "default": "GBP" }
+  ]
+}

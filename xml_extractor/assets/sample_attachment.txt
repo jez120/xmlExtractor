@@ -1,0 +1,2 @@
+This is a sample attachment file used for automated tests.
+It contains only plain text content so it can be safely stored in version control.
