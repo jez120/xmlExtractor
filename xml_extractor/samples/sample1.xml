@@ -1,0 +1,24 @@
+<Invoice xmlns="http://schemas.example.com/invoice">
+  <Header>
+    <Number>INV-1001</Number>
+    <Date>2025-09-01</Date>
+  </Header>
+  <Buyer>
+    <Name>Acme Ltd</Name>
+  </Buyer>
+  <Totals currency="GBP">
+    <Net>123.45</Net>
+  </Totals>
+  <Attachments>
+    <Attachment>
+      <FileName>receipt.pdf</FileName>
+      <ContentType>application/pdf</ContentType>
+      <Base64>JVBERi0xLjQKJUZha2UKMSAwIG9iago8PD4+CmVuZG9iagp0cmFpbGVyCjw8Pj4KJSVFT0YK</Base64>
+    </Attachment>
+    <Attachment>
+      <FileName>note</FileName>
+      <ContentType>text/plain</ContentType>
+      <Href>file://../assets/sample_attachment.txt</Href>
+    </Attachment>
+  </Attachments>
+</Invoice>

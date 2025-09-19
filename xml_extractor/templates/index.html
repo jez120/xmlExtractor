@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>XML Extractor</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>XML Extractor</h1>
+      <form id="extract-form">
+        <label for="input_path">Input folder</label>
+        <input
+          type="text"
+          id="input_path"
+          name="input_path"
+          placeholder="/absolute/path/to/xml"
+          required
+        />
+
+        <label for="output_path">Output folder</label>
+        <input
+          type="text"
+          id="output_path"
+          name="output_path"
+          placeholder="/absolute/path/to/export"
+          required
+        />
+
+        <label for="mapping_path">Mapping file</label>
+        <input
+          type="text"
+          id="mapping_path"
+          name="mapping_path"
+          value="config/mapping.json"
+        />
+
+        <div class="checkbox-group">
+          <label>
+            <input type="checkbox" id="recursive" name="recursive" />
+            Recursive
+          </label>
+          <label>
+            <input type="checkbox" id="stop_on_error" name="stop_on_error" />
+            Stop on error
+          </label>
+        </div>
+
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap">
+          <button type="submit" id="run-btn">Run Extraction</button>
+          <button type="button" id="open-folder-btn">Open Output Folder</button>
+          <button type="button" id="show-log-btn">Show Last Log</button>
+        </div>
+      </form>
+
+      <section id="results" aria-live="polite">Ready.</section>
+
+      <section>
+        <h2>Log</h2>
+        <pre id="log">No log entries yet.</pre>
+      </section>
+    </main>
+    <footer>
+      <p>Runs locally. Provide absolute file system paths for best results.</p>
+    </footer>
+    <script>
+      const form = document.getElementById('extract-form');
+      const runBtn = document.getElementById('run-btn');
+      const openBtn = document.getElementById('open-folder-btn');
+      const showLogBtn = document.getElementById('show-log-btn');
+      const results = document.getElementById('results');
+      const logEl = document.getElementById('log');
+      let polling = null;
+
+      async function fetchLogs() {
+        try {
+          const res = await fetch('/logs');
+          if (!res.ok) return;
+          const text = await res.text();
+          logEl.textContent = text.trim() ? text : 'Log is empty.';
+        } catch (err) {
+          logEl.textContent = 'Unable to fetch logs: ' + err;
+        }
+      }
+
+      function startPolling() {
+        if (polling) return;
+        polling = setInterval(fetchLogs, 2000);
+        fetchLogs();
+      }
+
+      function stopPolling() {
+        if (polling) {
+          clearInterval(polling);
+          polling = null;
+        }
+      }
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const formData = new FormData(form);
+        runBtn.disabled = true;
+        results.textContent = 'Running extraction...';
+        startPolling();
+        try {
+          const res = await fetch('/run', {
+            method: 'POST',
+            body: formData,
+          });
+          if (!res.ok) {
+            const text = await res.text();
+            results.textContent = 'Error: ' + text;
+          } else {
+            const data = await res.json();
+            results.textContent = JSON.stringify(data, null, 2);
+          }
+        } catch (err) {
+          results.textContent = 'Unexpected error: ' + err;
+        } finally {
+          runBtn.disabled = false;
+          stopPolling();
+          fetchLogs();
+        }
+      });
+
+      openBtn.addEventListener('click', () => {
+        const path = document.getElementById('output_path').value || '(none)';
+        results.textContent = 'Output folder: ' + path;
+      });
+
+      showLogBtn.addEventListener('click', () => {
+        fetchLogs();
+        results.textContent = 'Last log entries refreshed.';
+      });
+
+      window.addEventListener('load', fetchLogs);
+    </script>
+  </body>
+</html>
