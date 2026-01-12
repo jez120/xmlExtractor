@@ -5,54 +5,283 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>XML Extractor</title>
     <link rel="stylesheet" href="/static/style.css" />
+    <style>
+      .tabs {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+      }
+      .tab {
+        background: #e2e8f0;
+        padding: 0.5rem 1rem;
+        border-radius: 8px 8px 0 0;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .tab.active {
+        background: #2563eb;
+        color: white;
+      }
+      .tab-content {
+        display: none;
+      }
+      .tab-content.active {
+        display: block;
+      }
+      .input-group {
+        display: flex;
+        gap: 0.5rem;
+        align-items: flex-end;
+        margin-bottom: 1rem;
+      }
+      .input-group > div {
+        flex: 1;
+      }
+      .input-group button {
+        margin-bottom: 1rem;
+        white-space: nowrap;
+        border-radius: 8px;
+      }
+      .browse-btn {
+        background-color: #059669;
+      }
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+      }
+      .modal.active {
+        display: flex;
+      }
+      .modal-content {
+        background: white;
+        border-radius: 12px;
+        width: 90%;
+        max-width: 700px;
+        max-height: 80vh;
+        display: flex;
+        flex-direction: column;
+      }
+      .modal-header {
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .modal-body {
+        padding: 1rem 1.5rem;
+        overflow-y: auto;
+        flex: 1;
+      }
+      .modal-footer {
+        padding: 1rem 1.5rem;
+        border-top: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.5rem;
+      }
+      .close-btn {
+        background: #64748b;
+        border-radius: 8px;
+      }
+      .select-btn {
+        background: #2563eb;
+        border-radius: 8px;
+      }
+      .breadcrumb {
+        background: #f1f5f9;
+        padding: 0.75rem;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+        word-break: break-all;
+        font-size: 0.9rem;
+      }
+      .file-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      .file-item {
+        padding: 0.75rem;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        margin-bottom: 0.5rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .file-item:hover {
+        background: #f8fafc;
+      }
+      .file-item.selected {
+        background: #dbeafe;
+        border-color: #2563eb;
+      }
+      .file-icon {
+        font-size: 1.2rem;
+      }
+      .file-name {
+        flex: 1;
+      }
+      .upload-zone {
+        border: 2px dashed #cbd5e1;
+        border-radius: 8px;
+        padding: 2rem;
+        text-align: center;
+        cursor: pointer;
+        margin-bottom: 1rem;
+      }
+      .upload-zone:hover,
+      .upload-zone.drag-over {
+        border-color: #2563eb;
+        background: #f0f9ff;
+      }
+      .file-list-upload {
+        list-style: none;
+        padding: 0;
+        margin: 1rem 0;
+      }
+      .file-list-upload li {
+        padding: 0.5rem;
+        background: #f1f5f9;
+        border-radius: 4px;
+        margin-bottom: 0.25rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .remove-file {
+        background: #ef4444;
+        padding: 0.25rem 0.5rem;
+        font-size: 0.85rem;
+        border-radius: 4px;
+      }
+    </style>
   </head>
   <body>
     <main>
       <h1>XML Extractor</h1>
-      <form id="extract-form">
-        <label for="input_path">Input folder</label>
-        <input
-          type="text"
-          id="input_path"
-          name="input_path"
-          placeholder="/absolute/path/to/xml"
-          required
-        />
 
-        <label for="output_path">Output folder</label>
-        <input
-          type="text"
-          id="output_path"
-          name="output_path"
-          placeholder="/absolute/path/to/export"
-          required
-        />
+      <div class="tabs">
+        <div class="tab active" data-tab="folder">📁 Folder Mode</div>
+        <div class="tab" data-tab="upload">📤 Upload Files</div>
+      </div>
 
-        <label for="mapping_path">Mapping file</label>
-        <input
-          type="text"
-          id="mapping_path"
-          name="mapping_path"
-          value="config/mapping.json"
-        />
+      <!-- Folder Mode -->
+      <div id="folder-tab" class="tab-content active">
+        <form id="extract-form" style="background: #ffffff; border-radius: 12px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08); padding: 1.5rem; margin-bottom: 1.5rem;">
+          <div class="input-group">
+            <div>
+              <label for="input_path">Input folder</label>
+              <input
+                type="text"
+                id="input_path"
+                name="input_path"
+                placeholder="/absolute/path/to/xml"
+                required
+              />
+            </div>
+            <button type="button" class="browse-btn" id="browse-input-btn">Browse</button>
+          </div>
 
-        <div class="checkbox-group">
-          <label>
-            <input type="checkbox" id="recursive" name="recursive" />
-            Recursive
-          </label>
-          <label>
-            <input type="checkbox" id="stop_on_error" name="stop_on_error" />
-            Stop on error
-          </label>
-        </div>
+          <div class="input-group">
+            <div>
+              <label for="output_path">Output folder</label>
+              <input
+                type="text"
+                id="output_path"
+                name="output_path"
+                placeholder="/absolute/path/to/export"
+                required
+              />
+            </div>
+            <button type="button" class="browse-btn" id="browse-output-btn">Browse</button>
+          </div>
 
-        <div style="display: flex; gap: 1rem; flex-wrap: wrap">
-          <button type="submit" id="run-btn">Run Extraction</button>
-          <button type="button" id="open-folder-btn">Open Output Folder</button>
-          <button type="button" id="show-log-btn">Show Last Log</button>
-        </div>
-      </form>
+          <label for="mapping_path">Mapping file</label>
+          <input
+            type="text"
+            id="mapping_path"
+            name="mapping_path"
+            value="config/mapping.json"
+          />
+
+          <div class="checkbox-group">
+            <label>
+              <input type="checkbox" id="recursive" name="recursive" />
+              Recursive
+            </label>
+            <label>
+              <input type="checkbox" id="stop_on_error" name="stop_on_error" />
+              Stop on error
+            </label>
+          </div>
+
+          <div style="display: flex; gap: 1rem; flex-wrap: wrap">
+            <button type="submit" id="run-btn">Run Extraction</button>
+            <button type="button" id="open-folder-btn">Open Output Folder</button>
+            <button type="button" id="show-log-btn">Show Last Log</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Upload Mode -->
+      <div id="upload-tab" class="tab-content">
+        <form id="upload-form" style="background: #ffffff; border-radius: 12px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08); padding: 1.5rem; margin-bottom: 1.5rem;">
+          <label>Select XML Files</label>
+          <div class="upload-zone" id="upload-zone">
+            <div style="font-size: 3rem; margin-bottom: 0.5rem">📄</div>
+            <p style="margin: 0; font-weight: 600">Click to select files or drag and drop</p>
+            <p style="margin: 0.5rem 0 0; font-size: 0.9rem; color: #64748b">XML files only</p>
+          </div>
+          <input type="file" id="file-input" accept=".xml" multiple style="display: none" />
+
+          <ul class="file-list-upload" id="selected-files"></ul>
+
+          <div class="input-group">
+            <div>
+              <label for="output_path_upload">Output folder</label>
+              <input
+                type="text"
+                id="output_path_upload"
+                name="output_path"
+                placeholder="/absolute/path/to/export"
+                required
+              />
+            </div>
+            <button type="button" class="browse-btn" id="browse-output-upload-btn">Browse</button>
+          </div>
+
+          <label for="mapping_path_upload">Mapping file</label>
+          <input
+            type="text"
+            id="mapping_path_upload"
+            name="mapping_path"
+            value="config/mapping.json"
+          />
+
+          <div class="checkbox-group">
+            <label>
+              <input type="checkbox" id="stop_on_error_upload" name="stop_on_error" />
+              Stop on error
+            </label>
+          </div>
+
+          <div style="display: flex; gap: 1rem; flex-wrap: wrap">
+            <button type="submit" id="upload-btn">Run Extraction</button>
+            <button type="button" id="show-log-btn-upload">Show Last Log</button>
+          </div>
+        </form>
+      </div>
 
       <section id="results" aria-live="polite">Ready.</section>
 
@@ -61,10 +290,42 @@
         <pre id="log">No log entries yet.</pre>
       </section>
     </main>
+
+    <!-- Folder Browser Modal -->
+    <div class="modal" id="browser-modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 style="margin: 0">Select Folder</h2>
+          <button class="close-btn" id="close-modal-btn">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="breadcrumb" id="current-path">Loading...</div>
+          <ul class="file-list" id="file-list"></ul>
+        </div>
+        <div class="modal-footer">
+          <button class="close-btn" id="cancel-modal-btn">Cancel</button>
+          <button class="select-btn" id="select-folder-btn">Select This Folder</button>
+        </div>
+      </div>
+    </div>
+
     <footer>
       <p>Runs locally. Provide absolute file system paths for best results.</p>
     </footer>
+
     <script>
+      // Tab switching
+      document.querySelectorAll('.tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          const tabName = tab.dataset.tab;
+          document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+          document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+          tab.classList.add('active');
+          document.getElementById(`${tabName}-tab`).classList.add('active');
+        });
+      });
+
+      // Folder mode
       const form = document.getElementById('extract-form');
       const runBtn = document.getElementById('run-btn');
       const openBtn = document.getElementById('open-folder-btn');
@@ -72,6 +333,25 @@
       const results = document.getElementById('results');
       const logEl = document.getElementById('log');
       let polling = null;
+
+      // Upload mode
+      const uploadForm = document.getElementById('upload-form');
+      const uploadBtn = document.getElementById('upload-btn');
+      const uploadZone = document.getElementById('upload-zone');
+      const fileInput = document.getElementById('file-input');
+      const selectedFilesList = document.getElementById('selected-files');
+      const showLogBtnUpload = document.getElementById('show-log-btn-upload');
+      let selectedFiles = [];
+
+      // Browser modal
+      const modal = document.getElementById('browser-modal');
+      const closeModalBtn = document.getElementById('close-modal-btn');
+      const cancelModalBtn = document.getElementById('cancel-modal-btn');
+      const selectFolderBtn = document.getElementById('select-folder-btn');
+      const fileList = document.getElementById('file-list');
+      const currentPathEl = document.getElementById('current-path');
+      let currentPath = '';
+      let targetInput = null;
 
       async function fetchLogs() {
         try {
@@ -97,6 +377,77 @@
         }
       }
 
+      // Folder browser
+      async function browseTo(path) {
+        try {
+          const res = await fetch(`/browse?path=${encodeURIComponent(path)}`);
+          if (!res.ok) {
+            throw new Error('Failed to browse directory');
+          }
+          const data = await res.json();
+          currentPath = data.current;
+          currentPathEl.textContent = currentPath;
+
+          fileList.innerHTML = '';
+
+          // Add parent directory option
+          if (data.parent) {
+            const li = document.createElement('li');
+            li.className = 'file-item';
+            li.innerHTML = '<span class="file-icon">⬆️</span><span class="file-name">..</span>';
+            li.onclick = () => browseTo(data.parent);
+            fileList.appendChild(li);
+          }
+
+          // Add items
+          data.items.forEach(item => {
+            if (item.is_dir) {
+              const li = document.createElement('li');
+              li.className = 'file-item';
+              li.innerHTML = `<span class="file-icon">📁</span><span class="file-name">${item.name}</span>`;
+              li.onclick = () => browseTo(item.path);
+              fileList.appendChild(li);
+            }
+          });
+        } catch (err) {
+          results.textContent = 'Browse error: ' + err;
+        }
+      }
+
+      function openBrowser(inputElement) {
+        targetInput = inputElement;
+        const initialPath = inputElement.value || '';
+        browseTo(initialPath);
+        modal.classList.add('active');
+      }
+
+      function closeBrowser() {
+        modal.classList.remove('active');
+        targetInput = null;
+      }
+
+      closeModalBtn.addEventListener('click', closeBrowser);
+      cancelModalBtn.addEventListener('click', closeBrowser);
+      selectFolderBtn.addEventListener('click', () => {
+        if (targetInput && currentPath) {
+          targetInput.value = currentPath;
+        }
+        closeBrowser();
+      });
+
+      document.getElementById('browse-input-btn').addEventListener('click', () => {
+        openBrowser(document.getElementById('input_path'));
+      });
+
+      document.getElementById('browse-output-btn').addEventListener('click', () => {
+        openBrowser(document.getElementById('output_path'));
+      });
+
+      document.getElementById('browse-output-upload-btn').addEventListener('click', () => {
+        openBrowser(document.getElementById('output_path_upload'));
+      });
+
+      // Folder mode form submission
       form.addEventListener('submit', async (event) => {
         event.preventDefault();
         const formData = new FormData(form);
@@ -132,6 +483,112 @@
       showLogBtn.addEventListener('click', () => {
         fetchLogs();
         results.textContent = 'Last log entries refreshed.';
+      });
+
+      showLogBtnUpload.addEventListener('click', () => {
+        fetchLogs();
+        results.textContent = 'Last log entries refreshed.';
+      });
+
+      // File upload handling
+      uploadZone.addEventListener('click', () => {
+        fileInput.click();
+      });
+
+      uploadZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadZone.classList.add('drag-over');
+      });
+
+      uploadZone.addEventListener('dragleave', () => {
+        uploadZone.classList.remove('drag-over');
+      });
+
+      uploadZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadZone.classList.remove('drag-over');
+        const files = Array.from(e.dataTransfer.files).filter(f => f.name.endsWith('.xml'));
+        addFiles(files);
+      });
+
+      fileInput.addEventListener('change', (e) => {
+        const files = Array.from(e.target.files);
+        addFiles(files);
+      });
+
+      function addFiles(files) {
+        files.forEach(file => {
+          if (!selectedFiles.find(f => f.name === file.name)) {
+            selectedFiles.push(file);
+          }
+        });
+        updateFileList();
+      }
+
+      function removeFile(index) {
+        selectedFiles.splice(index, 1);
+        updateFileList();
+      }
+
+      function updateFileList() {
+        selectedFilesList.innerHTML = '';
+        selectedFiles.forEach((file, index) => {
+          const li = document.createElement('li');
+          li.innerHTML = `
+            <span>${file.name} (${(file.size / 1024).toFixed(1)} KB)</span>
+            <button class="remove-file" data-index="${index}">Remove</button>
+          `;
+          selectedFilesList.appendChild(li);
+        });
+
+        document.querySelectorAll('.remove-file').forEach(btn => {
+          btn.addEventListener('click', () => {
+            removeFile(parseInt(btn.dataset.index));
+          });
+        });
+      }
+
+      // Upload form submission
+      uploadForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+
+        if (selectedFiles.length === 0) {
+          results.textContent = 'Please select at least one XML file.';
+          return;
+        }
+
+        const formData = new FormData();
+        selectedFiles.forEach(file => {
+          formData.append('files', file);
+        });
+        formData.append('output_path', document.getElementById('output_path_upload').value);
+        formData.append('mapping_path', document.getElementById('mapping_path_upload').value);
+        if (document.getElementById('stop_on_error_upload').checked) {
+          formData.append('stop_on_error', 'on');
+        }
+
+        uploadBtn.disabled = true;
+        results.textContent = 'Running extraction on uploaded files...';
+        startPolling();
+        try {
+          const res = await fetch('/run-upload', {
+            method: 'POST',
+            body: formData,
+          });
+          if (!res.ok) {
+            const text = await res.text();
+            results.textContent = 'Error: ' + text;
+          } else {
+            const data = await res.json();
+            results.textContent = JSON.stringify(data, null, 2);
+          }
+        } catch (err) {
+          results.textContent = 'Unexpected error: ' + err;
+        } finally {
+          uploadBtn.disabled = false;
+          stopPolling();
+          fetchLogs();
+        }
       });
 
       window.addEventListener('load', fetchLogs);
