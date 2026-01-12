@@ -11,7 +11,11 @@ attachments.
 - Single-row and repeat-row modes
 - Idempotent Excel writer with manifest tracking to avoid duplicates
 - Attachment extraction with MIME sniffing and local file resolution
-- FastAPI web UI with live log viewer
+- FastAPI web UI with:
+  - **Folder Browser** - Navigate your filesystem to select input/output folders
+  - **File Upload** - Drag & drop or select XML files directly from your browser
+  - Live log viewer with real-time updates
+  - Two modes: Folder Mode (process entire directories) and Upload Mode (process individual files)
 - CLI interface mirroring the UI options
 - Extensive logging written to `logs/xml_extractor.log`
 
@@ -27,11 +31,33 @@ pip install -r requirements.txt
 
 ```bash
 uvicorn xml_extractor.app:app --host 127.0.0.1 --port 8000 --reload
+# Or use the provided script:
+./run.sh   # Linux/Mac
+run.bat    # Windows
 ```
 
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000) and provide absolute paths
-for the input folder, output folder, and optional mapping file (defaults to
-`config/mapping.json`).
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser.
+
+### Web UI Modes
+
+**Folder Mode (Default)**
+- Click "Browse" buttons to navigate your filesystem and select folders
+- Choose input folder containing XML files
+- Choose output folder where Excel files will be saved
+- Enable "Recursive" to process subdirectories
+- Click "Run Extraction" to process all XML files
+
+**Upload Mode**
+- Switch to the "📤 Upload Files" tab
+- Drag & drop XML files or click to select
+- Click "Browse" to select output folder
+- Click "Run Extraction" to process uploaded files
+- Files are temporarily stored and cleaned up after processing
+
+Both modes support:
+- Custom mapping file configuration
+- Stop on error option
+- Live log viewing with real-time updates
 
 ## Command Line Usage
 
